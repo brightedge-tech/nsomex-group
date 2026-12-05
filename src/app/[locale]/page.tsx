@@ -6,6 +6,8 @@ import { catalogueText, getPublicDivisions } from "@/lib/public-catalogue";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MediaPlaceholder } from "@/components/media-placeholder";
+import { getPublishedProjects } from "@/lib/public-projects";
+import { PublicProjects } from "@/components/public-projects";
 import { divisionImages, stockImages } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,6 +19,7 @@ export default async function HomePage({ params }: Props) {
   const locale = rawLocale;
   const t = getDictionary(locale).home;
   const divisions = await getPublicDivisions();
+  const projects = await getPublishedProjects(locale);
   const supabase = await createClient();
   const { data: landingAssets } = supabase
     ? await supabase.from("landing_page_media").select("slot,object_path")
@@ -81,6 +84,21 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
+      {projects.length > 0 && <section className="divisions-section home-projects-section">
+        <div className="section-wrap">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{locale === "fr" ? "NOS RÉALISATIONS" : "OUR WORK"}</p>
+              <h2>{locale === "fr" ? "Projets récents." : "Latest projects."}</h2>
+            </div>
+            <p>{locale === "fr" ? "Découvrez une sélection de projets publiés par les équipes NSOMEX." : "Explore selected projects published by the NSOMEX teams."}</p>
+          </div>
+          <PublicProjects locale={locale} projects={projects.slice(0, 3)} emptyMessage="" />
+          <div className="home-projects-link">
+            <Link className="text-link dark-link" href={"/" + locale + "/projects"}>{locale === "fr" ? "Voir tous les projets" : "View all projects"} <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>}
       <section className="closing-cta section-wrap">
         <p className="eyebrow dark-eyebrow">{t.move}</p>
         <div className="closing-row"><h2>{t.opportunity}<br /><span>{t.connection}</span></h2><Link className="button button-dark" href={`/${locale}/contact`}>{t.start} <span aria-hidden="true">↗</span></Link></div>

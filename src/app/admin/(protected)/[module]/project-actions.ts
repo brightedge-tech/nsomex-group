@@ -92,6 +92,15 @@ export async function changeProjectStatus(projectId: string, divisionId: string,
   const permission = status==="published" ? "content.publish" : status==="review" ? "content.submit_review" : status==="archived" ? "content.archive" : "content.edit";
   const auth=await authorized(permission,divisionId);
   if(!auth.supabase) return {ok:false,error:auth.error};
+  if (status === "published") {
+    const {data:links,error:linksError}=await auth.supabase.from("project_media").select("media_asset_id").eq("project_id",projectId);
+    if (linksError) return {ok:false,error:linksError.message};
+    const mediaIds=[...new Set((links??[]).map(link=>link.media_asset_id))];
+    if (mediaIds.length) {
+      const {error:mediaError}=await auth.supabase.from("media_assets").update({status:"published"}).in("id",mediaIds).eq("division_id",divisionId);
+      if (mediaError) return {ok:false,error:mediaError.message};
+    }
+  }
   const {data,error}=await auth.supabase.from("projects").update({
     status,
     published_at:status==="published"?new Date().toISOString():null,
