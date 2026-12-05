@@ -11,7 +11,7 @@ const moduleInfo: Record<string,{title:string;description:string}> = {
   catalogue:{title:"Business structure",description:"Manage divisions, business units, categories, subcategories and services in English and French."},
   "service-pages":{title:"Service page manager",description:"Edit bilingual service pages, search metadata, structured sections, cover images and galleries."},
   pages:{title:"Pages & sections",description:"Create and manage bilingual website pages and reusable content sections."},
-  projects:{title:"Projects portfolio",description:"Approved project records, translations and associated media will be managed here."},
+  projects:{title:"Projects portfolio",description:"Save project details, attach approved images, then publish to make the project visible on the public website."},
   articles:{title:"News & insights",description:"News, insights and announcements will be drafted, reviewed and published here."},
   media:{title:"Media library",description:"Private media uploads, metadata and published asset delivery will be managed here."},
   "landing-photos":{title:"Landing Page Photos",description:"Upload and replace the global images displayed on the public homepage."},

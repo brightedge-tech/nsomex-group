@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: true; id: string } | { ok: false; error: string };
@@ -91,11 +92,16 @@ export async function changeProjectStatus(projectId: string, divisionId: string,
   const permission = status==="published" ? "content.publish" : status==="review" ? "content.submit_review" : status==="archived" ? "content.archive" : "content.edit";
   const auth=await authorized(permission,divisionId);
   if(!auth.supabase) return {ok:false,error:auth.error};
-  const {error}=await auth.supabase.from("projects").update({
+  const {data,error}=await auth.supabase.from("projects").update({
     status,
     published_at:status==="published"?new Date().toISOString():null,
-  }).eq("id",projectId).eq("division_id",divisionId);
-  return error?{ok:false,error:error.message}:{ok:true,id:projectId};
+  }).eq("id",projectId).eq("division_id",divisionId).select("slug").single();
+  if(error || !data) return {ok:false,error:error?.message ?? "Unable to update project status."};
+  for (const locale of ["en","fr"]) {
+    revalidatePath("/" + locale + "/projects");
+    revalidatePath("/" + locale + "/projects/" + data.slug);
+  }
+  return {ok:true,id:projectId};
 }
 
 export async function registerMediaAsset(input:{divisionId:string;objectPath:string;filename:string;mimeType:string;byteSize:number}):Promise<Result>{
